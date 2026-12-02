@@ -206,3 +206,52 @@ O status é **302 Found** e o cabeçalho que indica o destino é `Location: /`. 
 
 **Por que o link continuou funcionando depois que a URL mudou?**
 Porque o link na view `contato.blade.php` foi gerado com o helper `route('sobre')`, que resolve a URL dinamicamente a partir do **nome** da rota (`sobre`) em vez de fixar o caminho `/sobre` no HTML.
+
+---
+
+## Atividade 04: Verbos HTTP e os erros 405 e 419
+
+Nesta atividade, adicionei a rota `Route::post('/mensagem', ...)` em `routes/web.php` e testei requisições `GET` e `POST` para `/mensagem`.
+
+### Teste `GET http://127.0.0.1:8000/mensagem`
+
+Como a rota `Route::fallback(...)` da Atividade 03 estava ativa em `routes/web.php`, ela interceptou a requisição `GET /mensagem` antes da verificação de método não permitido, retornando **404 Not Found** com o texto personalizado (`Essa página não existe no sistema da Feira.`). Sem o `Route::fallback`, o Laravel retorna **405 Method Not Allowed** com a mensagem: `The GET method is not supported for route mensagem. Supported methods: POST.`
+
+### Saída do `curl.exe -i -X POST http://127.0.0.1:8000/mensagem`
+
+```text
+HTTP/1.1 419 unknown status
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.4.24
+Cache-Control: no-cache, private
+date: Wed, 02 Dec 2026 16:20:26 GMT
+Content-Type: text/html; charset=utf-8
+Set-Cookie: laravel-session=...
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Page Expired</title>
+...
+```
+
+### Tabela de situações
+
+| Situação | Status | O que significa |
+| --- | --- | --- |
+| GET em `/sobre` | 404 (após mudar para `/quem-somos`) / 200 (antes) | A rota `/sobre` foi renomeada na URL para `/quem-somos` na Atividade 03, então `/sobre` passou a cair no fallback 404 (antes disso retornava 200 OK). |
+| GET em `/inicio` | 302 | Redirecionamento temporário (`Location: /`) configurado com `Route::redirect`. |
+| GET em `/produtos/abc` | 404 | A restrição `whereNumber('id')` rejeita valores não numéricos. |
+| GET em `/mensagem` | 404 (com fallback) / 405 (sem fallback) | A rota `/mensagem` só aceita `POST`; com o `fallback` ativo o `GET` cai no 404 personalizado, e sem ele gera `405 Method Not Allowed`. |
+| POST em `/mensagem` pelo curl | 419 | Página expirada (`Page Expired`) porque a requisição `POST` foi enviada sem o token CSRF válido. |
+
+### Perguntas
+
+**O POST pelo curl devolveu 419. Que proteção é essa? Qual cookie da atividade 02 da aula anterior tem relação com ela?**
+É a proteção contra **CSRF (Cross-Site Request Forgery)**. O cookie relacionado é o `XSRF-TOKEN` (além do `laravel-session`, que armazena o token CSRF da sessão no servidor).
+
+**Como um formulário da sua própria página consegue passar por essa proteção?**
+Incluindo a diretiva `@csrf` dentro da tag `<form>`, que gera um campo oculto `<input type="hidden" name="_token" value="...">` com o token CSRF válido da sessão atual.

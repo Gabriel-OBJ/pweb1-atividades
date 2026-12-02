@@ -24,6 +24,10 @@ Route::get('/saudacao/{nome?}', function (string $nome = 'visitante') {
 
 Route::redirect('/inicio', '/');
 
+Route::post('/mensagem', function () {
+    return 'Mensagem recebida';
+});
+
 Route::fallback(function () {
     return response('Essa página não existe no sistema da Feira.', 404);
 });
