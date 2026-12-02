@@ -1,0 +1,7 @@
+<header class="topo">
+    <nav class="menu">
+        <a href="{{ route('inicio') }}">Início</a>
+        <a href="{{ route('sobre') }}">Sobre</a>
+        <a href="{{ route('contato') }}">Contato</a>
+    </nav>
+</header>

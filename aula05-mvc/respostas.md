@@ -255,3 +255,24 @@ Set-Cookie: laravel-session=...
 
 **Como um formulário da sua própria página consegue passar por essa proteção?**
 Incluindo a diretiva `@csrf` dentro da tag `<form>`, que gera um campo oculto `<input type="hidden" name="_token" value="...">` com o token CSRF válido da sessão atual.
+
+---
+
+## Atividade 05: Um layout para todas as páginas
+
+Nesta atividade, criei o layout base `resources/views/layouts/app.blade.php`, o menu parcial `resources/views/partials/menu.blade.php`, a folha de estilos `public/css/estilo.css` e adaptei as views `inicio.blade.php`, `sobre.blade.php` e `contato.blade.php` para estenderem o layout com `@extends` e `@section`.
+
+### Teste sem `@endsection`
+
+Ao remover `@endsection` de `contato.blade.php`, o Blade não encerrou o buffer da seção `conteudo` antes de renderizar o layout pai: o conteúdo (`<h1>Contato</h1>...`) foi exibido **antes** do `<!DOCTYPE html>` e a tag `<main>` ficou vazia. Após o teste, o `@endsection` foi restaurado.
+
+### Perguntas
+
+**O HTML que o navegador recebeu (`Ctrl+U`) tem `@extends` ou `@yield`? Por quê? Quem transformou o Blade em HTML?**
+Não. O navegador recebe apenas HTML puro (`<!DOCTYPE html>`, `<header>`, `<main>`, `<footer>`, etc.). Isso acontece porque quem processa e compila as diretivas Blade (`@extends`, `@yield`, `@section`, `@include`) em PHP e depois em HTML é o **motor de templates Blade no servidor** (Laravel), antes de enviar a resposta HTTP ao navegador.
+
+**Por que o CSS fica em `public/css`, e não em `resources/views`?**
+Porque a pasta `public/` é a raiz pública do servidor web (DocumentRoot), acessível diretamente pelo navegador via URL (`http://127.0.0.1:8000/css/estilo.css`). Já `resources/views/` fica fora da área pública por segurança e contém apenas templates que são processados no servidor.
+
+**O que acontece se você esquecer o `@endsection`?**
+O buffer aberto por `@section('conteudo')` não é fechado antes da renderização do layout pai, fazendo com que o conteúdo da seção vaze antes do `<!DOCTYPE html>` e o `@yield('conteudo')` dentro de `<main>` fique vazio.

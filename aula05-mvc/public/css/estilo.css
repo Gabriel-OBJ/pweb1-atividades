@@ -1,0 +1,157 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #faf7f2;
+    color: #2c241b;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topo {
+    background-color: #8c3b18;
+    padding: 1rem 2rem;
+}
+
+.menu {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.menu a {
+    color: #fff8f0;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.menu a:hover {
+    text-decoration: underline;
+}
+
+main {
+    flex: 1;
+    max-width: 960px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    border: 1px solid #e5dccf;
+    border-radius: 8px;
+}
+
+h1, h2 {
+    color: #6b2b0e;
+    margin-bottom: 1rem;
+}
+
+p {
+    margin-bottom: 0.75rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+
+th, td {
+    padding: 0.75rem;
+    border: 1px solid #e5dccf;
+    text-align: left;
+}
+
+th {
+    background-color: #f4ece1;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 480px;
+}
+
+form.inline {
+    display: inline;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    gap: 0.25rem;
+}
+
+input, select, button {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #c9b9a6;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+button, .btn {
+    display: inline-block;
+    background-color: #8c3b18;
+    color: #ffffff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+button:hover, .btn:hover {
+    background-color: #6b2b0e;
+}
+
+.btn-perigo {
+    background-color: #b42318;
+}
+
+.btn-perigo:hover {
+    background-color: #8a1911;
+}
+
+.sucesso {
+    background-color: #e7f6ec;
+    border: 1px solid #84c99b;
+    color: #165b31;
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.erro {
+    color: #b42318;
+    font-size: 0.9rem;
+    margin-top: -0.25rem;
+}
+
+.destaque {
+    display: inline-block;
+    background-color: #fef0c7;
+    color: #8c3b18;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+footer {
+    text-align: center;
+    padding: 1rem;
+    background-color: #f4ece1;
+    color: #5c4d3c;
+    border-top: 1px solid #e5dccf;
+    font-size: 0.9rem;
+}
