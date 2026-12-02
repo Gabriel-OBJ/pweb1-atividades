@@ -1,0 +1,71 @@
+# Respostas — Atividades: Rotas, Views e Controllers no Laravel
+
+## Atividade 01: Primeiras rotas
+
+Nesta atividade, adicionei as rotas `/sobre` (retornando texto puro) e `/contato` (retornando a view `resources/views/contato.blade.php`) em `routes/web.php`, criei a view `contato.blade.php` e testei ambas as URLs com `curl.exe -i` e `php artisan route:list`.
+
+### Saída do `curl.exe -i http://127.0.0.1:8000/sobre`
+
+```text
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.4.24
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+Date: Wed, 02 Dec 2026 16:18:46 GMT
+Set-Cookie: XSRF-TOKEN=...
+Set-Cookie: laravel-session=...
+
+Sistema da Feira Digital do Sertão
+```
+
+### Saída do `curl.exe -i http://127.0.0.1:8000/contato`
+
+```text
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.4.24
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+Date: Wed, 02 Dec 2026 16:18:46 GMT
+Set-Cookie: XSRF-TOKEN=...
+Set-Cookie: laravel-session=...
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Contato | Feira Digital do Sertão</title>
+</head>
+<body>
+    <h1>Contato</h1>
+    <p>Entre em contato com a Feira Digital do Sertão pelo e-mail: contato@feiradosertao.ifce.edu.br</p>
+</body>
+</html>
+```
+
+### Saída do `php artisan route:list`
+
+```text
+  GET|HEAD   / ..................................................................................................... routes/web.php:5
+  GET|HEAD   contato .............................................................................................. routes/web.php:13
+  GET|HEAD   sobre ................................................................................................. routes/web.php:9
+  GET|HEAD   storage/{path} ................ storage.local › vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvid…
+  PUT        storage/{path} ................ storage.local.upload › vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServic…
+  GET|HEAD   up .............................................................................. Illuminate\Foundation › HealthCheck
+
+                                                                                                                 Showing [6] routes
+```
+
+### Perguntas
+
+**Qual é o Content-Type da rota `/sobre`? E da `/contato`? Por que são iguais, se uma devolve texto e a outra uma view?**
+Ambas retornam `Content-Type: text/html; charset=utf-8`. Elas são iguais porque, por padrão, quando uma rota do Laravel devolve uma string simples ou uma view renderizada, o framework encapsula o conteúdo em um objeto `Response` HTTP cujo tipo MIME padrão é `text/html; charset=utf-8`.
+
+**Na saída do `route:list`, o que significa cada coluna?**
+- **1ª coluna (`GET|HEAD`, `PUT`)**: os métodos/verbos HTTP que a rota aceita.
+- **2ª coluna (`/`, `contato`, `sobre`, `up`)**: a URI (caminho da URL) registrada para a rota.
+- **3ª coluna (`storage.local`, etc., quando presente)**: o nome atribuído à rota (vazio nas rotas sem `->name(...)`).
+- **4ª coluna (`routes/web.php:5`, `Illuminate\Foundation › HealthCheck`)**: a ação executada pela rota — seja o arquivo e a linha da função anônima (closure) ou o controller/classe e método responsáveis por responder à requisição.
