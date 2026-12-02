@@ -14,6 +14,16 @@ Route::get('/contato', function () {
     return view('contato');
 })->name('contato');
 
+Route::get('/produtos', function () {
+    $produtos = [
+        ['nome' => 'Queijo coalho', 'preco' => 35.0],
+        ['nome' => 'Rapadura', 'preco' => 6.5],
+        ['nome' => 'Mel de abelha', 'preco' => 28.0],
+    ];
+
+    return view('produtos.index', ['produtos' => $produtos]);
+})->name('produtos.index');
+
 Route::get('/produtos/{id}', function (int $id) {
     return "Detalhes do produto número {$id}";
 })->whereNumber('id');

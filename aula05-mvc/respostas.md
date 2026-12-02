@@ -276,3 +276,22 @@ Porque a pasta `public/` é a raiz pública do servidor web (DocumentRoot), aces
 
 **O que acontece se você esquecer o `@endsection`?**
 O buffer aberto por `@section('conteudo')` não é fechado antes da renderização do layout pai, fazendo com que o conteúdo da seção vaze antes do `<!DOCTYPE html>` e o `@yield('conteudo')` dentro de `<main>` fique vazio.
+
+---
+
+## Atividade 06: Dados na view, diretivas e segurança
+
+Nesta atividade, adicionei o link **Produtos** ao menu (`partials/menu.blade.php`), criei a rota `produtos.index` em `routes/web.php` enviando um array de produtos para `resources/views/produtos/index.blade.php`, utilizei `@forelse` com `@if ($produto['preco'] > 30)` para destacar itens acima de R$ 30,00, testei o bloco `@empty` com lista vazia (`Nenhum produto cadastrado.`) e realizei o teste de segurança XSS.
+
+### Teste de segurança (XSS)
+
+- Com `{{ $produto['nome'] }}`: o HTML gerado escapou as tags (`<td>&lt;script&gt;alert(&#039;invadido&#039;)&lt;/script&gt;</td>`), exibindo o texto literalmente na tabela sem executar JavaScript.
+- Com `{!! $produto['nome'] !!}`: o HTML gerado manteve a tag bruta (`<td><script>alert('invadido')</script></td>`), executando o script no navegador. Em seguida, o código foi restaurado para `{{ }}` e o item malicioso foi removido.
+
+### Perguntas
+
+**Qual a diferença entre `{{ }}` e `{!! !!}`? Qual função da Aula 02 o `{{ }}` usa por baixo?**
+`{{ }}` escapa automaticamente caracteres especiais HTML antes de imprimir na página, prevenindo ataques XSS. Já `{!! !!}` imprime o conteúdo bruto sem nenhum escape (interpretando tags HTML/JS). Por baixo dos panos, o `{{ }}` usa a função `htmlspecialchars()` do PHP (por meio do helper `e()` do Laravel).
+
+**Por que usar `@forelse` em vez de `@foreach` com um `@if` separado?**
+Porque `@forelse` combina o laço de repetição e a verificação de lista vazia (`@empty`) em uma única estrutura mais limpa, legível e concisa, evitando um `if (count($lista) === 0)` antes do `foreach`.
