@@ -148,3 +148,61 @@ O `?` indica que o parâmetro `nome` na URL é **opcional**, permitindo que a ro
 
 **O que acontece se você tirar o `= 'visitante'` e acessar `/saudacao`?**
 Ocorrerá um erro **500 Internal Server Error** (`ArgumentCountError: Too few arguments to function`), pois a rota aceita `/saudacao` sem o parâmetro, mas a função anônima exige `$nome` sem ter um valor padrão definido.
+
+---
+
+## Atividade 03: Rotas nomeadas, redirecionamento e 404 próprio
+
+Nesta atividade, nomeei a rota `sobre`, adicionei o link `<a href="{{ route('sobre') }}">Sobre o sistema</a>` na view `contato.blade.php`, configurei `Route::redirect('/inicio', '/')` e `Route::fallback(...)` retornando status 404 personalizado, e testei a alteração da URL para `/quem-somos` mantendo o nome `sobre`.
+
+### Saída do `curl.exe -i http://127.0.0.1:8000/inicio`
+
+```text
+HTTP/1.1 302 Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.4.24
+Cache-Control: no-cache, private
+Date: Wed, 02 Dec 2026 16:19:52 GMT
+Location: /
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="refresh" content="0;url='/'" />
+
+        <title>Redirecting to /</title>
+    </head>
+    <body>
+        Redirecting to <a href="/">/</a>.
+    </body>
+</html>
+```
+
+### Saída do `curl.exe -i http://127.0.0.1:8000/qualquer-coisa`
+
+```text
+HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.4.24
+Cache-Control: no-cache, private
+Date: Wed, 02 Dec 2026 16:19:53 GMT
+Content-Type: text/html; charset=utf-8
+
+Essa página não existe no sistema da Feira.
+```
+
+### Teste após mudar `/sobre` para `/quem-somos`
+
+Ao acessar `/contato`, o link gerado por `{{ route('sobre') }}` passou automaticamente a apontar para `http://127.0.0.1:8000/quem-somos`, abrindo normalmente a página `Sistema da Feira Digital do Sertão` com status `200 OK`.
+
+### Perguntas
+
+**Na saída de `/inicio`, qual é o status e qual cabeçalho diz para onde ir? Onde vimos isso na Aula 01?**
+O status é **302 Found** e o cabeçalho que indica o destino é `Location: /`. Vimos isso na Aula 01 ao estudar os códigos de status HTTP da família `3xx` (redirecionamentos) e os cabeçalhos de resposta do protocolo HTTP.
+
+**Por que o link continuou funcionando depois que a URL mudou?**
+Porque o link na view `contato.blade.php` foi gerado com o helper `route('sobre')`, que resolve a URL dinamicamente a partir do **nome** da rota (`sobre`) em vez de fixar o caminho `/sobre` no HTML.
