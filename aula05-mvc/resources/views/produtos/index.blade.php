@@ -8,25 +8,32 @@
     <table>
         <thead>
             <tr>
+                <th>ID</th>
                 <th>Nome</th>
-                <th>Preço</th>
-                <th>Observação</th>
+                <th>Preço base</th>
+                <th>Preço p/ 5 unid./kg</th>
+                <th>Ações</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($produtos as $produto)
                 <tr>
-                    <td>{{ $produto['nome'] }}</td>
-                    <td>R$ {{ number_format($produto['preco'], 2, ',', '.') }}</td>
+                    <td>{{ $produto->getId() }}</td>
+                    <td>{{ $produto->getNome() }}</td>
                     <td>
-                        @if ($produto['preco'] > 30)
+                        R$ {{ number_format($produto->getPrecoBase(), 2, ',', '.') }}
+                        @if ($produto->getPrecoBase() > 30)
                             <span class="destaque">Destaque</span>
                         @endif
+                    </td>
+                    <td>R$ {{ number_format($produto->calcularPreco(5), 2, ',', '.') }}</td>
+                    <td>
+                        <a href="{{ route('produtos.show', $produto->getId()) }}">Detalhes</a>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="3">Nenhum produto cadastrado.</td>
+                    <td colspan="5">Nenhum produto cadastrado.</td>
                 </tr>
             @endforelse
         </tbody>

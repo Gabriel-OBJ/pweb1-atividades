@@ -341,3 +341,44 @@ O namespace é `App\Http\Controllers`. Ele bate com a pasta `app/Http/Controller
 
 **O que acontece se você errar o nome do método na rota (por exemplo, `'sobr'`)?**
 O Laravel tenta invocar o método inexistente no controller e lança um erro `500 Internal Server Error` (`Call to undefined method App\Http\Controllers\PaginaController::sobr()`).
+
+---
+
+## Atividade 08: Um controller para o seu tema
+
+Nesta atividade, trouxe as classes de domínio do meu projeto **Feira Digital do Sertão** (`Produto`, `ProdutoUnitario`, `ProdutoPorPeso`, `ItemPedido` e `Pedido`) para `app/Domain` com o namespace `App\Domain`, criei o `ProdutoController` com os métodos `produtos()` (privado, retornando 4 objetos de `ProdutoPorPeso` e `ProdutoUnitario`), `index()` e `show(int $id)`, atualizei `routes/web.php` para `produtos.index` e `produtos.show`, e criei as views usando os getters e o método polimórfico `calcularPreco(5)`.
+
+### Saídas do `curl.exe -i`
+
+**`GET http://127.0.0.1:8000/produtos`** (`200 OK`):
+Lista os 4 produtos (`Queijo coalho artesanal`, `Mel de abelha silvestre (500ml)`, `Carne de sol do sertão` e `Rapadura tradicional`) com seus valores calculados via `$produto->calcularPreco(5)` (R$ 171,00, R$ 140,00, R$ 229,50 e R$ 32,50).
+
+**`GET http://127.0.0.1:8000/produtos/1`** (`200 OK`):
+Exibe os detalhes do produto `Queijo coalho artesanal` (ID 1, preço base R$ 38,00, simulação 1 kg R$ 38,00 e simulação 5 kg R$ 171,00 com desconto).
+
+**`GET http://127.0.0.1:8000/produtos/99`**:
+```text
+HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.4.24
+Cache-Control: no-cache, private
+date: Wed, 02 Dec 2026 16:25:00 GMT
+Content-Type: text/html; charset=utf-8
+```
+
+### Perguntas
+
+**Na listagem, o mesmo método dá resultados diferentes para cada item. Que conceito da Aula 03 é esse?**
+É o **polimorfismo** (por meio de sobrescrita de método). Tanto `ProdutoUnitario` quanto `ProdutoPorPeso` herdam de `Produto` e sobrescrevem o método `calcularPreco(float $quantidade)`: `ProdutoUnitario` apenas multiplica pela quantidade inteira, enquanto `ProdutoPorPeso` aplica desconto de atacado quando o peso é maior ou igual a 5 kg.
+
+**O que o `abort(404)` faz? Qual status aparece no `curl.exe -i` de `/produtos/99`?**
+O `abort(404)` interrompe a execução do controller lançando uma exceção HTTP 404 (`NotFoundHttpException`), fazendo o Laravel devolver a página de erro **404 Not Found**. No `curl.exe -i` de `/produtos/99` aparece `HTTP/1.1 404 Not Found`.
+
+**Quem chama o seu controller? Descreva o caminho desde a URL até a view.**
+O fluxo funciona assim:
+1. O navegador envia uma requisição HTTP (ex: `GET /produtos/1`) para `public/index.php` (ponto de entrada do Laravel).
+2. O kernel/roteador do Laravel consulta `routes/web.php`, encontra a rota `produtos.show` correspondente e valida a restrição `whereNumber('id')`.
+3. O roteador instancia `ProdutoController` e chama o método `show(1)`.
+4. O controller busca o objeto `Produto` correspondente, retorna `view('produtos.show', ['produto' => $produto])`.
+5. O motor Blade compila/renderiza `resources/views/produtos/show.blade.php` dentro do layout `layouts/app.blade.php` e devolve a resposta HTML final com status `200 OK`.
