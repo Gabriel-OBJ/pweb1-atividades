@@ -409,3 +409,54 @@ Para evitar o reenvio duplicado do formulário caso o usuário atualize a págin
 
 **Os itens cadastrados continuam lá depois que você fecha o navegador? Por quê? O que vai resolver isso nas próximas aulas?**
 Não (ou apenas enquanto o cookie de sessão for válido, sendo perdidos quando a sessão expira ou em outro navegador/dispositivo), porque eles estão armazenados apenas na **sessão** do usuário, e não persistidos de forma permanente. Nas próximas aulas, isso será resolvido utilizando um **banco de dados** (com Models/Eloquent e migrations).
+
+---
+
+## Atividade 10: Um CRUD com resource controller
+
+Nesta atividade, criei o resource controller `PedidoController` (`php artisan make:controller PedidoController --resource`) utilizando as classes de composição `Pedido` e `ItemPedido` do domínio da Feira Digital do Sertão, registrei as 7 rotas com `Route::resource('pedidos', PedidoController::class)`, adicionei o link **Pedidos** no menu e implementei `index`, `create`, `store`, `show` e `destroy` com armazenamento em sessão e validação.
+
+### Saída do `php artisan route:list --name=pedidos`
+
+```text
+  GET|HEAD   pedidos .............................................................................. pedidos.index › PedidoController@index
+  POST       pedidos .............................................................................. pedidos.store › PedidoController@store
+  GET|HEAD   pedidos/create ..................................................................... pedidos.create › PedidoController@create
+  GET|HEAD   pedidos/{pedido} ....................................................................... pedidos.show › PedidoController@show
+  PUT|PATCH  pedidos/{pedido} ................................................................... pedidos.update › PedidoController@update
+  DELETE     pedidos/{pedido} ................................................................... pedidos.destroy › PedidoController@destroy
+  GET|HEAD   pedidos/{pedido}/edit .................................................................. pedidos.edit › PedidoController@edit
+
+                                                                                                                 Showing [7] routes
+```
+
+### Tabela das rotas do resource controller
+
+| Método do controller | Verbo HTTP | URI | Nome da rota | Para que serve |
+| --- | --- | --- | --- | --- |
+| `index` | `GET\|HEAD` | `pedidos` | `pedidos.index` | Listar todos os pedidos cadastrados |
+| `create` | `GET\|HEAD` | `pedidos/create` | `pedidos.create` | Exibir o formulário de criação de pedido |
+| `store` | `POST` | `pedidos` | `pedidos.store` | Validar e salvar o novo pedido enviado pelo formulário |
+| `show` | `GET\|HEAD` | `pedidos/{pedido}` | `pedidos.show` | Exibir os detalhes e itens de um pedido específico |
+| `edit` | `GET\|HEAD` | `pedidos/{pedido}/edit` | `pedidos.edit` | Exibir o formulário de edição de um pedido |
+| `update` | `PUT\|PATCH` | `pedidos/{pedido}` | `pedidos.update` | Atualizar os dados de um pedido existente |
+| `destroy` | `DELETE` | `pedidos/{pedido}` | `pedidos.destroy` | Excluir um pedido específico |
+
+### Testes realizados
+
+- **Listagem vazia (`GET /pedidos`):** exibiu `Nenhum pedido cadastrado.`
+- **Cadastro (`POST /pedidos`):** cadastrou pedido para `Maria das Dores` com `5` kg de `Queijo coalho artesanal`, redirecionou com `Pedido cadastrado!` e calculou o total polimórfico `R$ 171,00`.
+- **Detalhes (`GET /pedidos/0`):** exibiu `Pedido #1`, cliente `Maria das Dores`, total `R$ 171,00` e a tabela de itens.
+- **Exclusão pelo formulário:** removeu o pedido da sessão e redirecionou com `Pedido excluído!`.
+- **`curl.exe -i -X DELETE http://127.0.0.1:8000/pedidos/0`:** retornou `HTTP/1.1 419 unknown status` (`Page Expired`).
+
+### Perguntas
+
+**HTML só envia formulários com GET ou POST. Como o Laravel sabe que o botão de excluir é um DELETE?**
+Por meio do **method spoofing**: a diretiva `@method('DELETE')` gera um campo oculto `<input type="hidden" name="_method" value="DELETE">` dentro do formulário `POST`. Ao receber a requisição, o Laravel lê `_method` e a roteia para a ação `DELETE` (`PedidoController@destroy`).
+
+**Qual status o `curl.exe -X DELETE` devolveu? Por quê?**
+Devolveu **419** (`Page Expired`), porque as rotas registradas em `routes/web.php` passam pelo middleware de proteção CSRF (`VerifyCsrfToken`), que exige um token válido para métodos que alteram estado (`POST`, `PUT`, `PATCH`, `DELETE`). Como o `curl` enviou o `DELETE` sem token CSRF nem cookie de sessão, o Laravel bloqueou a requisição.
+
+**Compare: quantas linhas de rota você escreveu na atividade 09 para duas ações, e quantas aqui para sete? Que vantagem e que cuidado isso traz?**
+Na Atividade 09 foram escritas **2 linhas** para apenas 2 ações (`create` e `store`), enquanto aqui **1 única linha** (`Route::resource`) registrou todas as **7 ações** padronizadas do CRUD. A vantagem é a produtividade e padronização automática de URIs e nomes; o cuidado é que todas as 7 rotas ficam expostas mesmo se você ainda não tiver implementado todas (como `edit` e `update`), sendo importante usar `->only([...])` ou tratar os métodos não usados (ex.: `abort(404)`).
