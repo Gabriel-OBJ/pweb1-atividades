@@ -295,3 +295,49 @@ Nesta atividade, adicionei o link **Produtos** ao menu (`partials/menu.blade.php
 
 **Por que usar `@forelse` em vez de `@foreach` com um `@if` separado?**
 Porque `@forelse` combina o laço de repetição e a verificação de lista vazia (`@empty`) em uma única estrutura mais limpa, legível e concisa, evitando um `if (count($lista) === 0)` antes do `foreach`.
+
+---
+
+## Atividade 07: Tirando a lógica das rotas
+
+Nesta atividade, criei o controller `App\Http\Controllers\PaginaController` com `php artisan make:controller PaginaController`, implementei os métodos `inicio()`, `sobre()` e `contato()` retornando suas respectivas views, e atualizei `routes/web.php` para apontar as rotas para o controller mantendo os nomes.
+
+### Saída do `php artisan route:list`
+
+```text
+  GET|HEAD   / ..................................................................................... inicio › PaginaController@inicio
+  GET|HEAD   contato ............................................................................. contato › PaginaController@contato
+  ANY        inicio .......................................................................... Illuminate\Routing › RedirectController
+  POST       mensagem ............................................................................................... routes/web.php:30
+  GET|HEAD   produtos .............................................................................. produtos.index › routes/web.php:10
+  GET|HEAD   produtos/{id} ......................................................................................... routes/web.php:20
+  GET|HEAD   saudacao/{nome?} ...................................................................................... routes/web.php:24
+  GET|HEAD   sobre ................................................................................... sobre › PaginaController@sobre
+  GET|HEAD   storage/{path} ................ storage.local › vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServiceProvid…
+  PUT        storage/{path} ................ storage.local.upload › vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemServic…
+  GET|HEAD   up .............................................................................. Illuminate\Foundation › HealthCheck
+  GET|HEAD   {fallbackPlaceholder} .................................................................................. routes/web.php:34
+
+                                                                                                                 Showing [12] routes
+```
+
+### Teste de erro com método inexistente (`'sobr'`)
+
+Ao alterar `[PaginaController::class, 'sobre']` para `[PaginaController::class, 'sobr']` e acessar `/sobre`, o Laravel retornou status `500 Internal Server Error` com a exceção:
+
+```text
+Error: Call to undefined method App\Http\Controllers\PaginaController::sobr()
+```
+
+Após registrar o erro, o nome do método foi corrigido para `'sobre'`.
+
+### Perguntas
+
+**O que mudou na coluna de ação do `route:list`?**
+Na Atividade 01, a coluna de ação mostrava o arquivo e a linha da função anônima (por exemplo, `routes/web.php:9`). Agora, ela mostra o nome da rota seguido do controller e do método executados (por exemplo, `sobre › PaginaController@sobre`).
+
+**Qual é o namespace do `PaginaController`? Por que ele bate com a pasta onde o arquivo está?**
+O namespace é `App\Http\Controllers`. Ele bate com a pasta `app/Http/Controllers/` por causa do padrão de autoload **PSR-4** configurado no `composer.json` do Laravel, que mapeia o prefixo de namespace `App\` para o diretório `app/`.
+
+**O que acontece se você errar o nome do método na rota (por exemplo, `'sobr'`)?**
+O Laravel tenta invocar o método inexistente no controller e lança um erro `500 Internal Server Error` (`Call to undefined method App\Http\Controllers\PaginaController::sobr()`).
