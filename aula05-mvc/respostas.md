@@ -382,3 +382,30 @@ O fluxo funciona assim:
 3. O roteador instancia `ProdutoController` e chama o método `show(1)`.
 4. O controller busca o objeto `Produto` correspondente, retorna `view('produtos.show', ['produto' => $produto])`.
 5. O motor Blade compila/renderiza `resources/views/produtos/show.blade.php` dentro do layout `layouts/app.blade.php` e devolve a resposta HTML final com status `200 OK`.
+
+---
+
+## Atividade 09: Formulário com validação
+
+Nesta atividade, adicionei as rotas `produtos.create` (`GET /produtos/create`) e `produtos.store` (`POST /produtos`), criei os métodos `create()` e `store(Request $request)` no `ProdutoController` e a view `resources/views/produtos/create.blade.php` com `@csrf`, `old()` e `@error`. Também ajustei `'serialization' => 'php'` em `config/session.php` para que o Laravel 13 serialize corretamente os objetos `ProdutoUnitario` na sessão.
+
+### Testes realizados
+
+1. **Envio com campos vazios:** redirecionou de volta ao formulário exibindo os erros de validação:
+   - `The nome field is required.`
+   - `The preco field is required.`
+2. **Envio com preço `abc`:** manteve o campo `nome` preenchido (`value="Doce de leite"`) via `old('nome')` e exibiu o erro:
+   - `The preco field must be a number.`
+3. **Envio correto (`Doce de leite`, `18.50`):** redirecionou (`302 Found`) para `/produtos`, exibiu a mensagem `Cadastro realizado!` e listou `Doce de leite` na tabela.
+4. **Envio sem `@csrf`:** o Laravel bloqueou a requisição retornando `HTTP/1.1 419 unknown status` (`Page Expired`). Após o teste, o `@csrf` foi mantido no formulário.
+
+### Perguntas
+
+**Quando a validação falha, por que os campos continuam preenchidos? Quem faz isso?**
+Porque o `$request->validate(...)` redireciona automaticamente de volta para o formulário gravando os dados enviados na sessão (flash data). Na view, o helper `old('nome')` e `old('preco')` recupera esses valores da sessão anterior e os preenche no atributo `value` dos `<input>`.
+
+**Por que o `store` redireciona em vez de mostrar uma view diretamente?**
+Para evitar o reenvio duplicado do formulário caso o usuário atualize a página (F5) — padrão conhecido como **PRG (Post/Redirect/Get)**. Com o redirecionamento, o navegador faz um novo `GET /produtos`, e apertar F5 apenas recarrega a listagem com segurança.
+
+**Os itens cadastrados continuam lá depois que você fecha o navegador? Por quê? O que vai resolver isso nas próximas aulas?**
+Não (ou apenas enquanto o cookie de sessão for válido, sendo perdidos quando a sessão expira ou em outro navegador/dispositivo), porque eles estão armazenados apenas na **sessão** do usuário, e não persistidos de forma permanente. Nas próximas aulas, isso será resolvido utilizando um **banco de dados** (com Models/Eloquent e migrations).

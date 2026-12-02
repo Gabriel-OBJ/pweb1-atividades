@@ -5,6 +5,8 @@
 @section('conteudo')
     <h1>Produtos da Feira Digital do Sertão</h1>
 
+    <p><a class="btn" href="{{ route('produtos.create') }}">Cadastrar novo produto</a></p>
+
     <table>
         <thead>
             <tr>
